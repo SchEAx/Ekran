@@ -1,5 +1,5 @@
-const CACHE_NAME = "ekran-cerceve-v2.15.7";
-const ASSETS = ["./icons/ekran-192-v2.15.6.png","./icons/ekran-512-v2.15.6.png","./icons/ekran-maskable-512-v2.15.6.png","./icons/ekran-apple-v2.15.6.png","./icons/ekran-favicon-v2.15.6.png","./compact-ui.css?v=2.15.7","./compact-ui.js?v=2.15.7","./tr-uppercase.js?v=2.15.7","./","./index.html","./style.css?v=2.15.7","./api-client.js?v=2.15.7","./hub-sso.js?v=2.15.7","./app.js?v=2.15.7","./manifest.json"];
+const CACHE_NAME = "ekran-cerceve-v2.15.8";
+const ASSETS = ["./device-session.js?v=2.15.8","./owner-offline.js?v=2.15.8","./owner-offline.css?v=2.15.8","./icons/ekran-192-v2.15.6.png","./icons/ekran-512-v2.15.6.png","./icons/ekran-maskable-512-v2.15.6.png","./icons/ekran-apple-v2.15.6.png","./icons/ekran-favicon-v2.15.6.png","./compact-ui.css?v=2.15.8","./compact-ui.js?v=2.15.8","./tr-uppercase.js?v=2.15.8","./","./index.html","./style.css?v=2.15.8","./api-client.js?v=2.15.8","./hub-sso.js?v=2.15.8","./app.js?v=2.15.8","./manifest.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
@@ -17,6 +17,9 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
+  if(request.method === "GET" && request.destination === "image") {
+    event.respondWith(fetch(request).then(async response=>{if(response.ok||response.type==='opaque')return response;return await caches.match(request)||response;}).catch(async error=>{const cached=await caches.match(request);if(cached)return cached;throw error;})); return;
+  }
   if(request.method !== "GET" || url.origin !== self.location.origin) return;
 
   // Önce ağı dene, sonra çevrimdışı önbelleğe düş. Açık ekran zorla yenilenmez;

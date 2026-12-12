@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <script src="tr-uppercase.js?v=2.15.7"></script>
+  <script src="tr-uppercase.js?v=2.15.8"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Ekran &amp; Çerçeve</title>
   <meta name="theme-color" content="#111827" />
@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/ekran-apple-v2.15.6.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Ekran &amp; Çerçeve" />
-  <link rel="stylesheet" href="style.css?v=2.15.7" />
-  <link rel="stylesheet" href="compact-ui.css?v=2.15.7" />
+  <link rel="stylesheet" href="style.css?v=2.15.8" />
+  <link rel="stylesheet" href="compact-ui.css?v=2.15.8" />
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("koli_theme") || "midnight";
     document.documentElement.lang = localStorage.getItem("koli_language") === "ar" ? "ar" : "tr";
@@ -20,7 +20,10 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="api-client.js?v=2.15.7"></script>
+  <script src="device-session.js?v=2.15.8"></script>
+<script src="owner-offline.js?v=2.15.8"></script>
+<script src="api-client.js?v=2.15.8"></script>
+  <link rel="stylesheet" href="owner-offline.css?v=2.15.8" />
 </head>
 <body class="compactUi">
   <header class="topbar">
@@ -147,15 +150,15 @@
       <div class="card">
         <h2 data-i18n="operationTitle">Stok Giriş / Çıkış</h2>
         <div class="barcodeBox">
-          <div class="barcodeActions">
-            <input id="barcodeSearch" data-i18n-placeholder="barcodePlaceholder" placeholder="Barkodu okut veya numarayı yaz" autocomplete="off" inputmode="numeric" aria-label="Barkod" />
+          <form id="inventoryBarcodeSearchForm" class="barcodeActions" role="search" autocomplete="off">
+            <input type="search" name="inventory-barcode-query" enterkeyhint="search" spellcheck="false" id="barcodeSearch" data-i18n-placeholder="barcodePlaceholder" placeholder="Barkodu okut veya numarayı yaz" autocomplete="off" inputmode="numeric" aria-label="Barkod" />
             <button type="button" id="btnBarcodeFind" class="primary" aria-label="Ürünü Bul" title="Ürünü Bul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
             <button type="button" id="btnBarcodeCamera" aria-label="Kamera ile Tara" title="Kamera ile Tara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
-          </div>
+          </form>
         </div>
-        <div class="grid operationFilters">
+        <form id="inventoryProductSearchForm" class="grid operationFilters" role="search" autocomplete="off">
           <label><span data-i18n="searchProduct">Ürün Ara</span>
-            <input id="operationSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Ürün, araç, koli no veya raf ara..." autocomplete="off" />
+            <input type="search" name="inventory-product-query" enterkeyhint="search" spellcheck="false" autocorrect="off" id="operationSearch" data-i18n-placeholder="searchPlaceholder" placeholder="Ürün, araç, koli no veya raf ara..." autocomplete="off" />
           </label>
           <label><span data-i18n="productType">Ürün Tipi</span>
             <select id="operationTypeFilter">
@@ -164,7 +167,7 @@
               <option value="multimedya" data-i18n="multimedia">Multimedya</option>
             </select>
           </label>
-        </div>
+        </form>
         <div id="operationList" class="list"></div>
       </div>
     </section>
@@ -281,8 +284,8 @@
           <div id="adminChangePinArea" class="subcard hidden">
             <h3>👑 Sabit Admin</h3>
             <p class="muted">Admin hesabı SchEAx’e sabitlendi. Ayrı Admin PIN değişikliği kullanılmaz.</p>
-            <input id="currentAdminPin" class="hidden" type="password" />
-            <input id="newAdminPin" class="hidden" type="password" />
+            <input id="currentAdminPin" class="hidden" type="password" autocomplete="current-password" disabled />
+            <input id="newAdminPin" class="hidden" type="password" autocomplete="new-password" disabled />
             <button type="button" id="btnChangeAdminPin" class="hidden">PIN’i Değiştir</button>
           </div>
         </div>
@@ -396,25 +399,25 @@
     </div>
   </div>
   <div id="personnelModal" class="editModal hidden">
-    <div class="editCard personnelCard">
+    <form id="personnelLoginForm" class="editCard personnelCard" method="post" autocomplete="on" novalidate>
       <h2 data-i18n="personnelLogin">👋 Personel Girişi</h2>
       <p class="muted sectionHint" data-i18n="personnelLoginHint">Adını bir kez kaydetmen yeterli. Sonraki açılışlarda adın hazır gelecek; devam dediğinde stok işlemleri senin adına tutulacak.</p>
       <div class="languageGrid loginLanguageGrid">
         <button type="button" class="languageChoice" data-language-choice="tr">🇹🇷 Türkçe</button>
         <button type="button" class="languageChoice" data-language-choice="ar">🇸🇾 العربية</button>
       </div>
-      <label><span data-i18n="fullName">Ad Soyad</span><input id="personnelNameInput" maxlength="60" autocomplete="name" data-i18n-placeholder="namePlaceholder" placeholder="Örn: Ahmet Yılmaz" /></label>
-      <label><span data-i18n="personnelPin">Personel PIN</span><input id="personnelPinInput" type="password" inputmode="numeric" minlength="4" maxlength="12" autocomplete="current-password" data-i18n-placeholder="pinPlaceholder" placeholder="En az 4 hane" /></label>
+      <label><span data-i18n="fullName">Ad Soyad</span><input id="personnelNameInput" name="username" maxlength="60" autocomplete="username" data-i18n-placeholder="namePlaceholder" placeholder="Örn: Ahmet Yılmaz" /></label>
+      <label><span data-i18n="personnelPin">Personel PIN</span><input id="personnelPinInput" name="password" type="password" inputmode="numeric" minlength="4" maxlength="12" autocomplete="current-password" data-i18n-placeholder="pinPlaceholder" placeholder="En az 4 hane" /></label>
       <div class="actions"><button type="button" id="btnSavePersonnel" class="primary" data-i18n="continueAsPersonnel">Personel Olarak Devam Et</button><button type="button" id="btnCancelPersonnel" class="hidden" data-i18n="cancel">Vazgeç</button></div>
-    </div>
+    </form>
   </div>
   <div id="adminModal" class="editModal hidden">
-    <div class="editCard adminLoginCard">
+    <form id="adminLoginForm" class="editCard adminLoginCard" method="post" autocomplete="on" novalidate>
       <div class="itemHead"><div><h2>👑 Sabit Admin Eşleştirme</h2><p class="muted">Bu işlem yalnızca ilk seferde gerekir. Mevcut Admin PIN’ini gir; sistem onu SchEAx personel PIN’iyle eşleştirir. Sonrasında SchEAx her girişte otomatik admin olur.</p></div><button type="button" id="btnCloseAdminModal">×</button></div>
-      <label>Mevcut Admin PIN<input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Mevcut Admin PIN" /></label>
+      <label>Mevcut Admin PIN<input id="adminPin" name="admin-password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Mevcut Admin PIN" /></label>
       <div class="actions"><button type="button" id="btnAdminLogin" class="primary">SchEAx’i Sabit Admin Yap</button><button type="button" id="btnCancelAdminLogin">Vazgeç</button></div>
       <p class="muted adminHelp">Eşleştirmeden sonra ayrı Admin Girişi / Çıkışı kullanılmaz. Başka personeller admin olamaz; yalnızca kendilerine verdiğin sekme yetkilerini kullanırlar.</p>
-    </div>
+    </form>
   </div>
   <div id="barcodeActionModal" class="editModal hidden">
     <div class="editCard barcodeActionCard">
@@ -447,8 +450,8 @@
       <p id="scannerStatus" class="muted" data-i18n="cameraPreparing">Kamera hazırlanıyor...</p>
     </div>
   </div>
-  <script src="hub-sso.js?v=2.15.7"></script>
-  <script src="compact-ui.js?v=2.15.7"></script>
-  <script src="app.js?v=2.15.7"></script>
+  <script src="hub-sso.js?v=2.15.8"></script>
+  <script src="compact-ui.js?v=2.15.8"></script>
+  <script src="app.js?v=2.15.8"></script>
 </body>
 </html>

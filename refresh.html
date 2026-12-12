@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ekran &amp; Çerçeve — Yenile</title><style>body{margin:24px;background:#0b1220;color:#eef4fb;font:16px system-ui;line-height:1.5}main{max-width:540px;margin:10vh auto}button{background:#f97316;color:#111827;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}p{color:#bdcbdc}</style></head><body><main><h1>Ekran &amp; Çerçeve v2.15.7</h1><p>Eski görünüm kalıyorsa uygulama önbelleğini yenile. Kayıtlı oturum ve sunucudaki stoklar korunur.</p><button id="refresh">Uygulamayı yenile</button><p id="status" role="status"></p></main><script>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ekran &amp; Çerçeve — Yenile</title><style>body{margin:24px;background:#0b1220;color:#eef4fb;font:16px system-ui;line-height:1.5}main{max-width:540px;margin:10vh auto}button{background:#f97316;color:#111827;border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}p{color:#bdcbdc}</style></head><body><main><h1>Ekran &amp; Çerçeve v2.15.8</h1><p>Eski görünüm kalıyorsa uygulama önbelleğini yenile. Kayıtlı oturum ve sunucudaki stoklar korunur.</p><button id="refresh">Uygulamayı yenile</button><p id="status" role="status"></p></main><script>
 document.getElementById('refresh').onclick=async function(){
   this.disabled=true;document.getElementById('status').textContent='Yenileniyor…';
   try {
@@ -9,7 +9,7 @@ document.getElementById('refresh').onclick=async function(){
       await Promise.all(registrations.filter(reg=>[reg.active,reg.waiting,reg.installing].some(worker=>worker?.scriptURL===expected)).map(reg=>reg.unregister()));
     }
     if('caches' in window){const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('ekran-cerceve-')).map(key=>caches.delete(key)));}
-    const target=new URL('./',location.href);target.searchParams.set('v','2.15.7');target.searchParams.set('refresh',Date.now());location.replace(target.href);
+    const target=new URL('./',location.href);target.searchParams.set('v','2.15.8');target.searchParams.set('refresh',Date.now());location.replace(target.href);
   }catch(error){document.getElementById('status').textContent='Yenileme tamamlanamadı: '+error.message;this.disabled=false;}
 };
 </script></body></html>

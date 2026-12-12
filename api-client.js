@@ -150,6 +150,10 @@
         ? options.getCredentials
         : () => ({});
 
+      this.beforeRequest = options.beforeRequest;
+      this.onConnectionError = options.onConnectionError;
+      this.afterMutation = options.afterMutation;
+      this.onAuthFailure = options.onAuthFailure;
       this.storage = {
         from: (bucket) => ({
           upload: (path, file) => this.upload(bucket, path, file),
@@ -178,6 +182,7 @@
 
     async request(endpoint, options = {}) {
       try {
+        if(this.beforeRequest)await this.beforeRequest(endpoint,options);
         const response = await fetch(`${this.apiBase}${endpoint}`, {
           method: options.method || "GET",
           headers: {
@@ -187,10 +192,17 @@
           body: options.body === undefined ? undefined : JSON.stringify(options.body),
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) return errorResult(payload?.error?.message || `API hatası (${response.status})`, response.status);
+        if (!response.ok) {
+          if(response.status===401&&this.onAuthFailure)await this.onAuthFailure();
+          if(response.status>=500&&this.onConnectionError)await this.onConnectionError();
+          return errorResult(payload?.error?.message || `API hatası (${response.status})`, response.status);
+        }
+        if(options.method&&options.method!=='GET'&&!endpoint.startsWith('/session')&&!endpoint.startsWith('/rpc/login')&&this.afterMutation)this.afterMutation();
         return { data: payload.data ?? null, error: null };
       } catch (error) {
-        return errorResult(`API bağlantısı kurulamadı: ${error.message}`);
+        if(error.status===401&&this.onAuthFailure)await this.onAuthFailure();
+        if(![401,403].includes(error.status)&&this.onConnectionError)await this.onConnectionError();
+        return errorResult(`API bağlantısı kurulamadı: ${error.message}`,error.status||null);
       }
     }
 

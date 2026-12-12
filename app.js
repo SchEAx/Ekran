@@ -1,4 +1,4 @@
-const APP_VERSION = "2.15.7";
+const APP_VERSION = "2.15.8";
 const SESSION_STORAGE_KEY = "ekran_secure_session_v1";
 
 function savedSessionToken(){
@@ -111,6 +111,8 @@ let scannerMode = "";
 let imageModalHistoryActive = false;
 
 const $ = (id) => document.getElementById(id);
+const ekranDeviceSession=window.createRememberDeviceSession({kind:'ekran',apiBase:API_BASE_URL,deviceKey:'koli_device_id',getAccess:savedSessionToken,setAccess:saveSessionToken});
+const ekranOwnerOffline=window.createOwnerOfflineCopy({kind:'ekran',session:ekranDeviceSession,apiBase:API_BASE_URL,allowEdit:true});
 
 function escapeHtml(value){
   return String(value ?? "").replace(/[&<>'"]/g, char => ({
@@ -293,6 +295,8 @@ async function savePersonnelProfile(){
   const button = $("btnSavePersonnel");
   setButtonLoading(button, true, "Giriş yapılıyor...");
   try{
+    await ekranOwnerOffline.lock().catch(console.warn);
+    await ekranDeviceSession.logout();
     // Personel değişirken önceki admin oturumunu taşıma.
     adminUnlocked = false;
     adminPinSession = "";
@@ -312,6 +316,8 @@ async function savePersonnelProfile(){
       saveSessionToken(session.data.token);
       currentPersonnelPin = "";
       if(adminUnlocked) adminPinSession = "session";
+      await ekranDeviceSession.remember().catch(error=>console.warn('Cihaz oturumu:',error.status||error.message));
+      await ekranOwnerOffline.onAuthenticated({name:currentPersonnelName,is_admin:adminUnlocked}).catch(console.warn);
     }else{
       console.warn("Kalıcı oturum açılamadı:", session.error?.message || "Oturum yanıtı yok");
     }
@@ -328,7 +334,7 @@ function initPersonnelProfile(){
   currentDeviceId = localStorage.getItem("koli_device_id") || createDeviceId();
   localStorage.setItem("koli_device_id", currentDeviceId);
   updateProfileUi();
-  if(!savedSessionToken()) openPersonnelModal(false);
+  if(!savedSessionToken()&&!ekranDeviceSession.has()) openPersonnelModal(false);
 }
 
 async function syncPersonnelProfile(name = currentPersonnelName, pin = currentPersonnelPin){
@@ -513,6 +519,10 @@ async function initApi(){
   apiClient = window.createEkranApiClient({
     apiBase:API_BASE_URL,
     mediaBase:MEDIA_BASE_URL,
+    beforeRequest:async endpoint=>{if(!endpoint.startsWith('/rpc/login_depo_personnel'))await ekranDeviceSession.ensure();},
+    onConnectionError:async()=>{await ekranOwnerOffline.openIfAvailable().catch(console.warn);},
+    onAuthFailure:async()=>{ekranDeviceSession.clear();await ekranOwnerOffline.lock().catch(console.warn);},
+    afterMutation:()=>ekranOwnerOffline.afterMutation(),
     getCredentials:() => ({
       personnelName:currentPersonnelName,
       personnelPin:currentPersonnelPin,
@@ -521,6 +531,16 @@ async function initApi(){
       sessionToken:savedSessionToken()
     })
   });
+  if(ekranDeviceSession.has()){
+    try{await ekranDeviceSession.refresh();}
+    catch(error){
+      if(![401,403].includes(error.status)){
+        if(!await ekranOwnerOffline.openIfAvailable().catch(()=>false))window.showDeviceConnectionRetry({retry:()=>location.reload(),changeAccount:async()=>{ekranDeviceSession.clear();await ekranOwnerOffline.lock();openPersonnelModal(false);}});
+        return false;
+      }
+      await ekranOwnerOffline.lock().catch(console.warn);
+    }
+  }
   if(savedSessionToken()){
     const { data, error } = await apiClient.request("/session");
     if(!error && data?.token && data?.name){
@@ -537,7 +557,11 @@ async function initApi(){
       adminPinSession = adminUnlocked ? "session" : "";
       $("personnelModal").classList.add("hidden");
       updateProfileUi();
-    }else if(!error || [401, 403, 404, 503].includes(error.status)){
+      await ekranDeviceSession.remember().catch(error=>console.warn('Cihaz oturumu:',error.status||error.message));
+      await ekranOwnerOffline.onAuthenticated({name:data.name,is_admin:data.is_admin}).catch(console.warn);
+    }else if(!error || [401, 403].includes(error.status)){
+      ekranDeviceSession.clear();
+      await ekranOwnerOffline.lock().catch(console.warn);
       saveSessionToken("");
       currentPersonnelPin = "";
       adminUnlocked = false;
@@ -2346,7 +2370,7 @@ function renderPersonnelAdmin(){
           ? `<p class="muted">🔒 ${escapeHtml(FIXED_ADMIN_NAME)} sabit admindir; yetkileri, PIN’i ve aktifliği bu ekrandan değiştirilemez.</p>`
           : `<button type="button" class="primary" data-action="save-personnel-tabs" data-id="${escapeHtml(person.id)}">Yetkileri Kaydet</button>
             <div class="personnelSecurityActions">
-              <input type="password" inputmode="numeric" minlength="4" maxlength="12" data-personnel-new-pin placeholder="Yeni PIN (en az 4 hane)" />
+              <input type="password" inputmode="numeric" minlength="4" maxlength="12" data-personnel-new-pin autocomplete="new-password" name="personnel-new-pin" placeholder="Yeni PIN (en az 4 hane)" />
               <button type="button" data-action="set-personnel-pin" data-id="${escapeHtml(person.id)}">PIN Belirle / Sıfırla</button>
               <button type="button" class="${person.is_active === false ? "primary" : "danger"}" data-action="toggle-personnel-active" data-id="${escapeHtml(person.id)}" data-active="${person.is_active !== false}">${person.is_active === false ? "Personeli Yeniden Aktifleştir" : "Personeli Sil / Pasife Al"}</button>
             </div>`}
@@ -2628,8 +2652,8 @@ function setupEvents(){
   $("btnChangePersonnel").addEventListener("click", () => openPersonnelModal(true));
   $("btnSavePersonnel").addEventListener("click", savePersonnelProfile);
   $("btnCancelPersonnel").addEventListener("click", closePersonnelModal);
-  $("personnelNameInput").addEventListener("keydown", event => { if(event.key === "Enter") savePersonnelProfile(); });
-  $("personnelPinInput").addEventListener("keydown", event => { if(event.key === "Enter") savePersonnelProfile(); });
+  $("personnelNameInput").addEventListener("keydown", event => { if(event.key === "Enter") { event.preventDefault(); savePersonnelProfile(); } });
+  $("personnelPinInput").addEventListener("keydown", event => { if(event.key === "Enter") { event.preventDefault(); savePersonnelProfile(); } });
 
   $("btnAdminEntry").addEventListener("click", () => adminUnlocked ? adminLogout() : openAdminModal());
   $("btnCloseAdminModal").addEventListener("click", closeAdminModal);
@@ -2668,7 +2692,10 @@ function setupEvents(){
   $("operationSearch").addEventListener("input", refreshStockSearch);
   $("operationTypeFilter").addEventListener("change", refreshStockSearch);
   $("btnBarcodeFind").addEventListener("click", () => findBarcodeProduct($("barcodeSearch").value));
-  $("barcodeSearch").addEventListener("keydown", event => { if(event.key === "Enter") findBarcodeProduct(event.target.value); });
+  $("inventoryBarcodeSearchForm").addEventListener("submit",event=>{event.preventDefault();findBarcodeProduct($("barcodeSearch").value);});
+  $("inventoryProductSearchForm").addEventListener("submit",event=>{event.preventDefault();refreshStockSearch();});
+  $("personnelLoginForm").addEventListener("submit",event=>{event.preventDefault();savePersonnelProfile();});
+  $("adminLoginForm").addEventListener("submit",event=>{event.preventDefault();adminLogin();});
   $("btnBarcodeCamera").addEventListener("click", openBarcodeScanner);
   $("btnCloseScanner").addEventListener("click", closeBarcodeScanner);
   $("scannerModal").addEventListener("click", event => { if(event.target.id === "scannerModal") closeBarcodeScanner(); });
@@ -2682,7 +2709,7 @@ function setupEvents(){
   $("btnPayment").addEventListener("click", savePayment);
 
   $("btnAdminLogin").addEventListener("click", adminLogin);
-  $("adminPin").addEventListener("keydown", event => { if(event.key === "Enter") adminLogin(); });
+  $("adminPin").addEventListener("keydown", event => { if(event.key === "Enter") { event.preventDefault(); adminLogin(); } });
   $("btnChangeAdminPin").addEventListener("click", changeAdminPin);
   $("btnLoadPersonnel").addEventListener("click", loadPersonnelAdmin);
   $("btnToggleRegistration").addEventListener("click", togglePersonnelRegistration);
@@ -2748,6 +2775,10 @@ async function startEkranWithHub(){
   // Only the screen API exchanges a central JWT for an Ekran session.
   const hubToken = await window.GarageHubSSO?.waitForToken();
   if (hubToken) {
+    let incomingHubSubject='';try{incomingHubSubject=JSON.parse(atob(String(hubToken).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||'';}catch{}
+    if(ekranDeviceSession.has()&&(!incomingHubSubject||localStorage.getItem('ekran_last_hub_subject_v1')!==incomingHubSubject)){
+      await ekranOwnerOffline.lock().catch(console.warn);await ekranDeviceSession.logout();saveSessionToken('');
+    }
     const deviceId = localStorage.getItem("koli_device_id") || createDeviceId();
     localStorage.setItem("koli_device_id", deviceId);
     try {
@@ -2757,6 +2788,7 @@ async function startEkranWithHub(){
       });
       const payload = await response.json();
       if (response.ok && payload.data?.token) {
+        if(incomingHubSubject)localStorage.setItem('ekran_last_hub_subject_v1',incomingHubSubject);
         saveSessionToken(payload.data.token);
         localStorage.setItem("koli_personnel_name",payload.data.name);
       }
@@ -2769,3 +2801,5 @@ async function startEkranWithHub(){
   await initApi();
 }
 startEkranWithHub();
+
+window.addEventListener('owner-offline-synced',event=>{if(event.detail?.kind==='ekran')loadAll().catch(console.warn);});
