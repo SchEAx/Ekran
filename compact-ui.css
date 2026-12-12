@@ -1,0 +1,111 @@
+/* v2.15.5: compact Ekran & Cerceve layout. */
+.compactUi .quickstats {grid-template-columns:repeat(4,minmax(0,1fr));}
+.compactUi .quickstats>div {min-width:0;}
+.compactUi #operationList,.compactUi #stockList {grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:1fr;align-items:stretch;gap:12px;}
+.compactUi .compactEmpty {grid-column:1/-1;}
+.compactProduct {display:flex;flex-direction:column;gap:7px;min-width:0;min-height:215px;padding:12px;border:2px solid #22c55e;border-radius:15px;background:linear-gradient(135deg,#22c55e13,transparent 85%),var(--surface);overflow-wrap:anywhere;}
+.compactProduct.noStock {border-color:#ef4444;background:linear-gradient(135deg,#ef444414,transparent 85%),var(--surface);}
+.compactHeading {display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:7px;align-items:start;min-width:0;}
+.compactHeading h3 {font-size:14px;line-height:1.35;min-width:0;}
+.compactPhoto {display:flex;align-items:center;justify-content:center;width:38px;height:40px;min-width:0;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);font-size:22px;}
+.compactPhoto img {display:block;width:100%;height:100%;object-fit:contain;}
+.compactGear {display:flex;align-items:center;justify-content:center;width:29px;min-height:32px;padding:0;font-size:21px;border-radius:9px;border:1px solid var(--line);}
+.compactType {color:var(--muted);font-size:11px;line-height:1.3;}
+.compactVehicle {font-size:13px;font-weight:800;line-height:1.35;}
+.compactVariant {font-size:12px;color:var(--muted);line-height:1.35;}
+.compactBottom {display:grid;gap:7px;margin-top:auto;min-width:0;}
+.compactTotal {display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px;}
+.compactTotal>span::before {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-inline-end:5px;vertical-align:middle;}
+.noStock .compactTotal>span::before {background:#ef4444;}
+.compactTotal b {font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums;}
+.compactLocationCount {font-size:11px;color:var(--muted);}
+.compactActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.compactActions button {width:100%;min-width:0;min-height:40px;padding:9px 3px;font-size:12px;border-radius:10px;}
+.compactActions .stockIn {background:#16a34a;color:#fff;}
+.compactActions .stockOut {background:#dc2626;color:#fff;}
+.compactActions button:disabled {cursor:not-allowed;}
+.compactUi #tab-islem>.card>.sectionHint {display:none;}
+.compactUi .barcodeBox {display:block;padding:0;margin:12px 0;border:0;background:none;}
+.compactUi .barcodeActions {grid-template-columns:minmax(0,1fr) 44px 44px;gap:7px;min-width:0;}
+.compactUi .barcodeActions input {min-width:0;font-size:16px;}
+.compactUi .barcodeActions button {display:flex;align-items:center;justify-content:center;min-width:0;width:44px;min-height:44px;padding:10px;}
+.compactUi .barcodeActions svg {display:block;width:22px;height:22px;flex-shrink:0;}
+.compactUi .operationFilters {grid-template-columns:minmax(0,1fr) minmax(100px,.45fr);}
+.compactUi .operationFilters label {min-width:0;}
+.compactUi #operationSearch {font-size:16px;min-width:0;}
+.compactUi #operationTypeFilter {min-width:0;}
+.compactUi #compactOperationLocationWrap {margin:14px 0;}
+.compactUi #operationProductInfo {overflow-wrap:anywhere;line-height:1.5;margin-top:6px;}
+.compactUi #operationCurrentStock {margin:12px 0;}
+.compactUi #operationModal .editCard>label {margin-top:10px;}
+.compactUi .editCard {max-height:92vh;max-height:92dvh;}
+.compactUi #operationModal .actions {display:grid;grid-template-columns:minmax(0,1fr) auto;}
+.compactUi #operationModal .actions button {min-width:0;}
+.compactUi .compactGroupTotal {font-weight:800;border-color:var(--accent);}
+.compactUi .compactEditChooser {z-index:95;}
+.compactEditChooser .editCard {width:min(520px,100%);}
+#compactEditLocationName {overflow-wrap:anywhere;}
+#compactEditLocations {display:grid;gap:9px;margin-top:15px;}
+#compactEditLocations button {display:grid;gap:6px;text-align:start;padding:12px;border:1px solid var(--line);background:var(--surface);overflow-wrap:anywhere;}
+#compactEditLocations span {font-size:12px;color:var(--muted);}
+body.compactLocationOpen {overflow:hidden;}
+.compactUi button:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+.compactSrOnly {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media(max-width:800px) {
+  .compactUi .container {padding:10px;min-width:0;}
+  .compactUi .card,.compactUi .hero {padding:11px;min-width:0;}
+  .compactUi .topbar {padding:10px;gap:8px;align-items:center;}
+  .compactUi .topbar>div:first-child {flex:1;min-width:0;}
+  .compactUi .topbar h1 {font-size:18px;line-height:1.25;}
+  .compactUi .topbar p,.compactUi .powered {display:none;}
+  .compactUi .topbarRight {display:flex;flex-direction:row;align-items:center;gap:6px;}
+  .compactUi .adminEntryButton {max-width:92px;min-height:38px;padding:7px;font-size:11px;border-radius:10px;gap:4px;}
+  .compactUi .profileButton {padding:6px 8px;column-gap:4px;border-radius:10px;min-width:0;max-width:96px;}
+  .compactUi .profileButton b {max-width:64px;font-size:11px;}
+  .compactUi .profileButton small {font-size:9px;}
+  .compactUi .profileButton>span {font-size:17px;}
+  .compactUi .searchbox {flex-direction:row;gap:7px;}
+  .compactUi .searchbox input {min-width:0;font-size:16px;min-height:42px;padding:9px;}
+  .compactUi .searchbox button {min-width:48px;padding:9px;font-size:13px;border-radius:11px;}
+  .compactUi .quickstats {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;}
+  .compactUi .quickstats>div {display:flex;flex-direction:column;gap:6px;padding:10px 6px;border-radius:12px;}
+  .compactUi .quickstats b {font-size:20px;line-height:1.2;letter-spacing:-.6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .compactUi .quickstats span {font-size:10.5px;line-height:1.3;}
+  .compactUi .tabs {gap:6px;margin:10px 0;}
+  .compactUi .tabs button {min-height:38px;padding:8px 10px;font-size:12px;border-radius:10px;}
+  .compactUi #tab-islem h2 {font-size:18px;line-height:1.3;}
+  .compactUi .operationFilters {grid-template-columns:minmax(0,1fr) 112px;gap:8px;margin:10px 0;}
+  .compactUi .operationFilters label {font-size:11px;}
+  .compactUi .operationFilters input,.compactUi .operationFilters select {padding:10px 8px;min-height:42px;max-width:100%;}
+  .compactUi .operationFilters select {font-size:12px;}
+  .compactUi #operationList,.compactUi #stockList {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;}
+  .compactProduct {min-height:215px;padding:9px;gap:6px;border-radius:13px;}
+  .compactHeading {grid-template-columns:32px minmax(0,1fr) auto;gap:5px;}
+  .compactHeading h3 {font-size:12px;line-height:1.3;}
+  .compactPhoto {width:32px;height:34px;font-size:18px;border-radius:8px;}
+  .compactGear {width:25px;min-height:30px;font-size:18px;border-radius:8px;}
+  .compactVehicle {font-size:12px;}
+  .compactVariant {font-size:11px;}
+  .compactType,.compactLocationCount {font-size:10.5px;}
+  .compactBottom {gap:6px;}
+  .compactTotal {font-size:11px;}
+  .compactTotal b {font-size:20px;}
+  .compactActions {gap:5px;}
+  .compactActions button {min-height:38px;font-size:11.5px;padding:8px 3px;}
+  .compactUi .editModal {padding:10px;}
+  .compactUi .editCard {padding:13px;}
+  .compactUi #operationModal h2 {font-size:19px;}
+  .compactUi #operationModal .actions button {font-size:12px;padding:11px 8px;}
+}
+@media(max-width:350px) {
+  .compactUi .quickstats {gap:4px;}
+  .compactUi .quickstats>div {padding:9px 4px;}
+  .compactUi .quickstats b {font-size:18px;}
+  .compactUi .adminEntryButton {max-width:76px;font-size:10px;}
+  .compactUi .topbar h1 {font-size:16px;}
+  .compactProduct {padding:7px;}
+  .compactHeading {grid-template-columns:28px minmax(0,1fr) auto;gap:4px;}
+  .compactPhoto {width:28px;height:30px;}
+  .compactGear {width:22px;min-height:28px;font-size:17px;}
+  .compactUi .operationFilters {grid-template-columns:minmax(0,1fr) 98px;}
+}

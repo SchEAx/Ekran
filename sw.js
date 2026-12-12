@@ -1,5 +1,5 @@
-const CACHE_NAME = "ekran-cerceve-v2.15.3";
-const ASSETS = ["./","./index.html","./style.css?v=2.15.3","./api-client.js?v=2.15.3","./hub-sso.js?v=2.15.3","./app.js?v=2.15.3","./manifest.json"];
+const CACHE_NAME = "ekran-cerceve-v2.15.5";
+const ASSETS = ["./compact-ui.css?v=2.15.5","./compact-ui.js?v=2.15.5","./tr-uppercase.js?v=2.15.5","./","./index.html","./style.css?v=2.15.5","./api-client.js?v=2.15.5","./hub-sso.js?v=2.15.5","./app.js?v=2.15.5","./manifest.json"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));

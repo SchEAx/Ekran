@@ -1,4 +1,4 @@
-const APP_VERSION = "2.15.3";
+const APP_VERSION = "2.15.5";
 const SESSION_STORAGE_KEY = "ekran_secure_session_v1";
 
 function savedSessionToken(){
@@ -152,6 +152,7 @@ function setLanguage(language, persist = true){
     button.setAttribute("aria-pressed", active ? "true" : "false");
   });
 
+  window.EkranCompactUI.localize();
   updateProfileUi();
   if(allItems.length){
     renderList(filteredStockListItems());
@@ -694,7 +695,7 @@ function renderStats(){
 }
 
 function renderList(list){
-  $("stockList").innerHTML = list.length ? list.map(itemHtml).join("") : `<p class="muted">${t("noRecord")}</p>`;
+  $("stockList").innerHTML = window.EkranCompactUI.renderItems(list,"noRecord");
 }
 
 const BARCODE_TOTAL_EXCEL_COLUMNS = [
@@ -1284,7 +1285,7 @@ function renderOperationList(){
     return typeMatches && queryMatches;
   });
 
-  $("operationList").innerHTML = filtered.length ? filtered.map(operationItemHtml).join("") : `<p class="muted">${t("noProduct")}</p>`;
+  $("operationList").innerHTML = window.EkranCompactUI.renderItems(filtered,"noProduct");
 }
 
 function renderBoxes(filterBox = ""){
@@ -1757,6 +1758,7 @@ function openOperationModal(id, direction){
   const confirmButton = $("btnConfirmOperation");
   confirmButton.textContent = isStockIn ? t("saveStockIn") : t("saveStockOut");
   confirmButton.className = isStockIn ? "stockIn" : "stockOut";
+  window.EkranCompactUI.syncOperation(item);
   $("operationModal").classList.remove("hidden");
   setTimeout(() => (canUseBulkStock() ? $("operationAmount") : confirmButton).focus(), 50);
 }
@@ -2601,6 +2603,9 @@ function handleDataAction(target){
   const actionElement = target.closest("[data-action]");
   if(!actionElement) return;
   const action = actionElement.dataset.action;
+  if(action === "compact-in") window.EkranCompactUI.openOperation(actionElement.dataset.id,1);
+  if(action === "compact-out") window.EkranCompactUI.openOperation(actionElement.dataset.id,-1);
+  if(action === "compact-edit") window.EkranCompactUI.openEdit(actionElement.dataset.id);
   if(action === "stock-in") openOperationModal(actionElement.dataset.id, 1);
   if(action === "stock-out") openOperationModal(actionElement.dataset.id, -1);
   if(action === "edit") openEditModal(actionElement.dataset.id);
@@ -2611,6 +2616,7 @@ function handleDataAction(target){
 }
 
 function setupEvents(){
+  window.EkranCompactUI.init();
   document.querySelectorAll(".tab").forEach(button => {
     button.addEventListener("click", () => switchTab(button.dataset.tab));
   });
@@ -2718,6 +2724,7 @@ function setupEvents(){
     if(imageModalHistoryActive) hideImageModal();
   });
   document.addEventListener("keydown", event => {
+    if(!$("compactEditLocationModal").classList.contains("hidden")) return;
     if((event.key === "Enter" || event.key === " ") && event.target.matches('[data-action="view-image"]')){
       event.preventDefault();
       handleDataAction(event.target);

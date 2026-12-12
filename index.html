@@ -2,11 +2,13 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
+  <script src="tr-uppercase.js?v=2.15.5"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Ekran &amp; Çerçeve</title>
   <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=2.15.3" />
+  <link rel="stylesheet" href="style.css?v=2.15.5" />
+  <link rel="stylesheet" href="compact-ui.css?v=2.15.5" />
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("koli_theme") || "midnight";
     document.documentElement.lang = localStorage.getItem("koli_language") === "ar" ? "ar" : "tr";
@@ -14,9 +16,9 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="api-client.js?v=2.15.3"></script>
+  <script src="api-client.js?v=2.15.5"></script>
 </head>
-<body>
+<body class="compactUi">
   <header class="topbar">
     <div>
       <h1 data-i18n="appTitle">🖥️ Ekran &amp; Çerçeve</h1>
@@ -144,16 +146,11 @@
     <section id="tab-islem" class="panel active">
       <div class="card">
         <h2 data-i18n="operationTitle">Stok Giriş / Çıkış</h2>
-        <p class="muted sectionHint" data-i18n="operationHint">Ürünü bul veya barkodu kamerayla okut. Personel işlemleri 1 adet olarak kaydedilir; Sabit Admin SchEAx toplu adet seçebilir.</p>
         <div class="barcodeBox">
-          <div>
-            <h3 data-i18n="quickBarcode">⚡ Barkodla Hızlı İşlem</h3>
-            <p class="muted" data-i18n="quickBarcodeHint">Telefon kamerasıyla okut; ürün penceresinden Giriş veya Çıkış seç. Personelde her işlem 1 adet, Sabit Admin SchEAx adet seçebilir.</p>
-          </div>
           <div class="barcodeActions">
-            <input id="barcodeSearch" data-i18n-placeholder="barcodePlaceholder" placeholder="Barkodu okut veya numarayı yaz" autocomplete="off" inputmode="numeric" />
-            <button type="button" id="btnBarcodeFind" class="primary" data-i18n="findProduct">Ürünü Bul</button>
-            <button type="button" id="btnBarcodeCamera" data-i18n="scanCamera">📷 Kamera ile Tara</button>
+            <input id="barcodeSearch" data-i18n-placeholder="barcodePlaceholder" placeholder="Barkodu okut veya numarayı yaz" autocomplete="off" inputmode="numeric" aria-label="Barkod" />
+            <button type="button" id="btnBarcodeFind" class="primary" aria-label="Ürünü Bul" title="Ürünü Bul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+            <button type="button" id="btnBarcodeCamera" aria-label="Kamera ile Tara" title="Kamera ile Tara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
           </div>
         </div>
         <div class="grid operationFilters">
@@ -373,11 +370,18 @@
       <div class="actions"><button type="button" id="btnSaveEdit" class="primary">Değişiklikleri Kaydet</button><button type="button" id="btnDeleteItem" class="danger">Ürünü Sil</button></div>
     </div>
   </div>
-  <div id="operationModal" class="editModal hidden">
+  <div id="compactEditLocationModal" class="editModal compactEditChooser hidden" role="dialog" aria-modal="true" aria-labelledby="compactEditLocationTitle">
+    <div class="editCard">
+      <div class="itemHead"><div><h2 id="compactEditLocationTitle">Koli / Raf Seç</h2><p id="compactEditLocationName" class="muted"></p></div><button type="button" id="btnCloseCompactEditLocations" aria-label="Vazgeç">×</button></div>
+      <div id="compactEditLocations"></div>
+    </div>
+  </div>
+  <div id="operationModal" class="editModal hidden" role="dialog" aria-modal="true" aria-labelledby="operationTitle">
     <div class="editCard operationCard">
       <div class="itemHead"><div><h2 id="operationTitle">Stok İşlemi</h2><p id="operationProductInfo" class="muted"></p></div><button type="button" id="btnCloseOperation">×</button></div>
       <input id="operationItemId" type="hidden" />
       <input id="operationDirection" type="hidden" />
+      <label id="compactOperationLocationWrap" class="hidden"><span data-i18n="locationSelectTitle">Koli / Raf Seç</span><select id="compactOperationLocation"></select></label>
       <div id="operationCurrentStock" class="currentStock"></div>
       <label id="operationFrameTypeWrap" class="hidden"><span data-i18n="stockType">Stok Türü</span>
         <select id="operationFrameType">
@@ -443,7 +447,8 @@
       <p id="scannerStatus" class="muted" data-i18n="cameraPreparing">Kamera hazırlanıyor...</p>
     </div>
   </div>
-  <script src="hub-sso.js?v=2.15.3"></script>
-  <script src="app.js?v=2.15.3"></script>
+  <script src="hub-sso.js?v=2.15.5"></script>
+  <script src="compact-ui.js?v=2.15.5"></script>
+  <script src="app.js?v=2.15.5"></script>
 </body>
 </html>
