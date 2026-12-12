@@ -1,4 +1,4 @@
-/* v2.15.6: compact Ekran & Cerceve layout. */
+/* v2.15.7: compact Ekran & Cerceve layout. */
 .compactUi .quickstats {grid-template-columns:repeat(4,minmax(0,1fr));}
 .compactUi .quickstats>div {min-width:0;}
 .compactUi #operationList,.compactUi #stockList {grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:1fr;align-items:stretch;gap:12px;}
@@ -112,3 +112,11 @@ body.compactLocationOpen {overflow:hidden;}
 
 /* Summary keeps its four boxes after removing the redundant global search. */
 .compactUi #heroSection .quickstats {margin-top:0;}
+
+/* Product locations remain readable without opening a stock action. */
+.compactUi .compactLocations {margin:0;font-size:12px;line-height:1.4;color:var(--label);white-space:normal;overflow-wrap:anywhere;}
+.compactUi .compactLocations>span {color:var(--muted);}
+.compactUi #compactOperationLocationWrap {padding:12px;border:1px solid var(--accent);border-radius:13px;background:var(--surface);min-width:0;}
+.compactUi #compactOperationLocation {min-width:0;max-width:100%;}
+.compactUi #compactOperationLocationHint {font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;}
+@media(max-width:800px){.compactUi .compactLocations {font-size:11px;line-height:1.35;}}

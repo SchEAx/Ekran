@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <script src="tr-uppercase.js?v=2.15.6"></script>
+  <script src="tr-uppercase.js?v=2.15.7"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Ekran &amp; Çerçeve</title>
   <meta name="theme-color" content="#111827" />
@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/ekran-apple-v2.15.6.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Ekran &amp; Çerçeve" />
-  <link rel="stylesheet" href="style.css?v=2.15.6" />
-  <link rel="stylesheet" href="compact-ui.css?v=2.15.6" />
+  <link rel="stylesheet" href="style.css?v=2.15.7" />
+  <link rel="stylesheet" href="compact-ui.css?v=2.15.7" />
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("koli_theme") || "midnight";
     document.documentElement.lang = localStorage.getItem("koli_language") === "ar" ? "ar" : "tr";
@@ -20,7 +20,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="api-client.js?v=2.15.6"></script>
+  <script src="api-client.js?v=2.15.7"></script>
 </head>
 <body class="compactUi">
   <header class="topbar">
@@ -381,7 +381,7 @@
       <div class="itemHead"><div><h2 id="operationTitle">Stok İşlemi</h2><p id="operationProductInfo" class="muted"></p></div><button type="button" id="btnCloseOperation">×</button></div>
       <input id="operationItemId" type="hidden" />
       <input id="operationDirection" type="hidden" />
-      <label id="compactOperationLocationWrap" class="hidden"><span data-i18n="locationSelectTitle">Koli / Raf Seç</span><select id="compactOperationLocation"></select></label>
+      <label id="compactOperationLocationWrap" class="hidden"><span data-i18n="locationSelectTitle">Koli / Raf Seç</span><select id="compactOperationLocation"></select><small id="compactOperationLocationHint"></small></label>
       <div id="operationCurrentStock" class="currentStock"></div>
       <label id="operationFrameTypeWrap" class="hidden"><span data-i18n="stockType">Stok Türü</span>
         <select id="operationFrameType">
@@ -447,8 +447,8 @@
       <p id="scannerStatus" class="muted" data-i18n="cameraPreparing">Kamera hazırlanıyor...</p>
     </div>
   </div>
-  <script src="hub-sso.js?v=2.15.6"></script>
-  <script src="compact-ui.js?v=2.15.6"></script>
-  <script src="app.js?v=2.15.6"></script>
+  <script src="hub-sso.js?v=2.15.7"></script>
+  <script src="compact-ui.js?v=2.15.7"></script>
+  <script src="app.js?v=2.15.7"></script>
 </body>
 </html>

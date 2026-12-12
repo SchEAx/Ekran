@@ -1,9 +1,9 @@
-/* Ekran & Cerceve v2.15.6. Compact display; stock writes stay in app.js. */
+/* Ekran & Cerceve v2.15.7. Compact display; stock writes stay in app.js. */
 (function () {
   'use strict';
   const byId = id => document.getElementById(id);
   const text = (tr, ar) => currentLanguage === 'ar' ? ar : tr;
-  let editMembers = [], returnFocus = null;
+  let editMembers = [], returnFocus = null, operationAnchorId = "";
   const keyFor = item => {
     const code = cleanBarcode(item.barcode);
     return code ? JSON.stringify([String(item.product_type || ''), code]) : 'id:' + String(item.id);
@@ -16,6 +16,13 @@
   };
   const totalFor = members => members.reduce((sum,item) => sum + itemTotal(item),0);
   const locationText = item => `${t('box')}: ${item.box_no || '—'} · ${t('shelf')}: ${item.shelf_location || '—'}`;
+
+  function cardLocationText(item) {
+    const box = String(item.box_no ?? '').trim();
+    const shelf = String(item.shelf_location ?? '').trim();
+    const known = value => value && value !== '-' && value !== '—';
+    return [known(box) ? `${t('box')} ${box}` : '',known(shelf) ? `${t('shelf')} ${shelf}` : ''].filter(Boolean).join(' / ') || text('Konum belirtilmedi','الموقع غير محدد');
+  }
 
   function renderItems(list, emptyKey) {
     const allGroups = new Map();
@@ -31,6 +38,7 @@
       shown.add(key);
       const members = allGroups.get(key) || [item];
       const total = totalFor(members);
+      const locations = [...new Set(members.map(cardLocationText))].sort((a,b)=>a.localeCompare(b,'tr',{numeric:true})).join(', ');
       const image = members.find(row => row.image_url)?.image_url || '';
       const h = escapeHtml, id = h(item.id);
       const name = item.product_name || text('İsimsiz Ürün','منتج بدون اسم');
@@ -46,6 +54,7 @@
         ${vehicle ? `<div class="compactVehicle">${h(vehicle)}</div>` : ''}
         ${variant ? `<div class="compactVariant">${h(variant)}</div>` : ''}
         ${media ? `<div class="compactVariant">${h(media)}</div>` : ''}
+        <p class="compactLocations"><span aria-hidden="true">⌖</span> ${h(locations)}</p>
         <div class="compactBottom"><div class="compactTotal"><span>${h(text('Toplam stok','إجمالي المخزون'))}</span><b>${total.toLocaleString(currentLanguage === 'ar' ? 'ar' : 'tr-TR')}</b></div>
         ${members.length > 1 ? `<div class="compactLocationCount">${h(t('locationCount',{count:members.length}))}</div>` : ''}
         <div class="compactActions"><button type="button" class="stockIn" data-action="compact-in" data-id="${id}">${h(text('Giriş','إدخال'))}</button><button type="button" class="stockOut" data-action="compact-out" data-id="${id}" ${total > 0 ? '' : 'disabled'}>${h(text('Çıkış','إخراج'))}</button></div></div>
@@ -57,7 +66,13 @@
   function syncOperation(item) {
     const members = membersFor(item);
     const selector = byId('compactOperationLocation');
-    selector.innerHTML = members.map(row => `<option value="${escapeHtml(row.id)}">${escapeHtml(locationText(row))} · ${t('total')}: ${itemTotal(row)}</option>`).join('');
+    operationAnchorId = String(item.id);
+    selector.innerHTML = (members.length > 1 ? `<option value="">${escapeHtml(text('İşlem yapılacak konumu seç','اختر موقع العملية'))}</option>` : '') + members.map(row => `<option value="${escapeHtml(row.id)}">${escapeHtml(locationText(row))} · ${escapeHtml(t('total'))}: ${itemTotal(row)}</option>`).join('');
+    selector.required = members.length > 1;
+    byId('btnConfirmOperation').disabled = false;
+    byId('operationAmount').disabled = false;
+    byId('operationNote').disabled = false;
+    byId('compactOperationLocationHint').textContent = text('Seçili konum: ','الموقع المحدد: ') + locationText(item);
     selector.value = String(item.id);
     byId('compactOperationLocationWrap').classList.toggle('hidden',members.length < 2);
     byId('operationProductInfo').textContent = [item.product_name || '—',item.barcode ? `${text('Barkod','الباركود')}: ${item.barcode}` : '',locationText(item)].filter(Boolean).join(' · ');
@@ -67,13 +82,27 @@
     }
   }
 
+  function waitForLocation(item,members) {
+    operationAnchorId = String(item.id);
+    byId('compactOperationLocation').value = '';
+    byId('operationItemId').value = '';
+    byId('operationProductInfo').textContent = [item.product_name || '—',item.barcode ? `${text('Barkod','الباركود')}: ${item.barcode}` : ''].filter(Boolean).join(' · ');
+    byId('operationCurrentStock').innerHTML = `<span class="badge compactGroupTotal">${escapeHtml(text('Tüm konumlar','جميع المواقع'))}: ${totalFor(members)}</span>`;
+    byId('operationFrameTypeWrap').classList.add('hidden');
+    byId('operationAmount').disabled = true;
+    byId('operationNote').disabled = true;
+    byId('btnConfirmOperation').disabled = true;
+    byId('compactOperationLocationHint').textContent = text('Birden fazla konum var. İşlem yapmak istediğin koli / rafı seç.','يوجد أكثر من موقع. اختر الصندوق أو الرف للعملية.');
+    byId('compactOperationLocation').focus({preventScroll:true});
+  }
+
   function openOperation(id,direction) {
     if (!canUseTab('islem')) return toast(t('noPermission'));
     const item = findItem(id);
     if (!item) return toast(t('noRecord'));
     const members = membersFor(item);
-    const selected = direction < 0 && itemTotal(item) < 1 ? members.find(row=>itemTotal(row)>0) || item : item;
-    openOperationModal(selected.id,direction);
+    openOperationModal(item.id,direction);
+    if (members.length > 1 && !byId('operationModal').classList.contains('hidden') && currentPersonnelName) waitForLocation(item,members);
   }
 
   function openEdit(id) {
@@ -112,9 +141,11 @@
   function init() {
     localize();
     byId('compactOperationLocation').addEventListener('change',event=>{
-      const current = findItem(byId('operationItemId').value);
+      const current = findItem(byId('operationItemId').value || operationAnchorId);
+      if (!current || !canUseTab('islem')) return;
+      if (!event.target.value) { waitForLocation(current,membersFor(current)); return; }
       const next = findItem(event.target.value);
-      if (!current || !next || keyFor(current) !== keyFor(next) || !canUseTab('islem')) return;
+      if (!next || keyFor(current) !== keyFor(next)) return;
       openOperationModal(next.id,Number(byId('operationDirection').value));
     });
     byId('btnCloseCompactEditLocations').addEventListener('click',closeEditLocations);

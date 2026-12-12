@@ -1,4 +1,4 @@
-const APP_VERSION = "2.15.6";
+const APP_VERSION = "2.15.7";
 const SESSION_STORAGE_KEY = "ekran_secure_session_v1";
 
 function savedSessionToken(){
