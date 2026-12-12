@@ -1,4 +1,4 @@
-/* Ekran & Cerceve v2.15.5. Compact display; stock writes stay in app.js. */
+/* Ekran & Cerceve v2.15.6. Compact display; stock writes stay in app.js. */
 (function () {
   'use strict';
   const byId = id => document.getElementById(id);

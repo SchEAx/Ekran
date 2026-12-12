@@ -2,13 +2,17 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <script src="tr-uppercase.js?v=2.15.5"></script>
+  <script src="tr-uppercase.js?v=2.15.6"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Ekran &amp; Çerçeve</title>
   <meta name="theme-color" content="#111827" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css?v=2.15.5" />
-  <link rel="stylesheet" href="compact-ui.css?v=2.15.5" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/ekran-favicon-v2.15.6.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/ekran-apple-v2.15.6.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Ekran &amp; Çerçeve" />
+  <link rel="stylesheet" href="style.css?v=2.15.6" />
+  <link rel="stylesheet" href="compact-ui.css?v=2.15.6" />
   <script>
     document.documentElement.dataset.theme = localStorage.getItem("koli_theme") || "midnight";
     document.documentElement.lang = localStorage.getItem("koli_language") === "ar" ? "ar" : "tr";
@@ -16,7 +20,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="api-client.js?v=2.15.5"></script>
+  <script src="api-client.js?v=2.15.6"></script>
 </head>
 <body class="compactUi">
   <header class="topbar">
@@ -35,10 +39,6 @@
 
   <main class="container">
     <section id="heroSection" class="hero hidden">
-      <div class="searchbox">
-        <input id="searchInput" placeholder="Ürün, araç modeli, koli no, marka ara..." autocomplete="off" />
-        <button id="btnSearch">Ara</button>
-      </div>
       <div class="quickstats">
         <div><b id="statTotal">0</b><span>Toplam Ürün</span></div>
         <div><b id="statBoxes">0</b><span>Koli</span></div>
@@ -447,8 +447,8 @@
       <p id="scannerStatus" class="muted" data-i18n="cameraPreparing">Kamera hazırlanıyor...</p>
     </div>
   </div>
-  <script src="hub-sso.js?v=2.15.5"></script>
-  <script src="compact-ui.js?v=2.15.5"></script>
-  <script src="app.js?v=2.15.5"></script>
+  <script src="hub-sso.js?v=2.15.6"></script>
+  <script src="compact-ui.js?v=2.15.6"></script>
+  <script src="app.js?v=2.15.6"></script>
 </body>
 </html>

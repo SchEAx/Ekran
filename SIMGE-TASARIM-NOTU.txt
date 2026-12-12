@@ -1,0 +1,9 @@
+Simge tasarım kaydı
+Yöntem: built-in image_gen, referans görsel düzenlemesi. CLI/API fallback kullanılmadı.
+Referans: uygulamanın önceki icons/icon-512.png görseli.
+Boyut dosyaları: icons/ekran-192-v2.15.6.png, icons/ekran-512-v2.15.6.png, icons/ekran-maskable-512-v2.15.6.png, icons/ekran-apple-v2.15.6.png, icons/ekran-favicon-v2.15.6.png.
+Görsel üretildikten sonra yalnızca ölçü / Android kesim payı dışa aktarımları yapıldı.
+
+Kullanılan nihai istem:
+Use case: precise-object-edit. Asset type: production Android/iOS PWA app icon for the existing Ekran & Çerçeve inventory app. Edit target: supplied landscape brand artwork. Create one square 1024x1024 icon. Keep and refine only the existing top-center emblem: left half is an icy blue monitor with short stand; right half is an orange open rectangular frame; a small orange stock carton centered inside. Preserve this emblem's blue/orange identity and recognizable geometry. Remove the car, all text, all words, thin horizontal decorative lines, floor, smoke and poster layout. Full-bleed deep navy background (#061426), opaque all the way to all four square corners. No white padding and no white border. Center the polished, bold simplified emblem; all important colored edges must stay inside the central 72% diameter circle (36% of canvas radius from center), so Android maskable circle and squircle crops are safe. Use thick clean edges, restrained glossy highlights and high small-size legibility; no fine detail or excessive glow. No lettering, no phone mockup, no grid of icons, no outer rounded-corner tile or bevel. The image itself is the complete square icon asset.
+

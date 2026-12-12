@@ -1,4 +1,4 @@
-const APP_VERSION = "2.15.5";
+const APP_VERSION = "2.15.6";
 const SESSION_STORAGE_KEY = "ekran_secure_session_v1";
 
 function savedSessionToken(){
@@ -186,8 +186,9 @@ function refreshPermissionSensitiveUi(){
 }
 
 function filteredStockListItems(){
-  const query = normalize($("searchInput")?.value?.trim() || "");
-  return query ? allItems.filter(item => itemSearchText(item).includes(query)) : allItems;
+  const query = normalize($("operationSearch")?.value?.trim() || "");
+  const type = $("operationTypeFilter")?.value || "tum";
+  return allItems.filter(item => (type === "tum" || item.product_type === type) && (!query || itemSearchText(item).includes(query)));
 }
 
 function updateProfileUi(){
@@ -1277,15 +1278,7 @@ async function importStockExcel(file){
 
 
 function renderOperationList(){
-  const query = normalize($("operationSearch").value.trim());
-  const type = $("operationTypeFilter").value;
-  const filtered = allItems.filter(item => {
-    const typeMatches = type === "tum" || item.product_type === type;
-    const queryMatches = !query || itemSearchText(item).includes(query);
-    return typeMatches && queryMatches;
-  });
-
-  $("operationList").innerHTML = window.EkranCompactUI.renderItems(filtered,"noProduct");
+  $("operationList").innerHTML = window.EkranCompactUI.renderItems(filteredStockListItems(),"noProduct");
 }
 
 function renderBoxes(filterBox = ""){
@@ -1552,14 +1545,6 @@ function switchTab(tabName){
   if(tabName === "personel") loadPersonnelAdmin();
 }
 
-function doSearch(){
-  if(!canUseTab("liste")){
-    toast("Stok Listesi sekmesi için yetkin bulunmuyor.");
-    return;
-  }
-  switchTab("liste");
-  renderList(filteredStockListItems());
-}
 
 function openEditModal(id){
   if(!canUseTab("urun")){
@@ -2672,14 +2657,16 @@ function setupEvents(){
 
   $("btnSave").addEventListener("click", saveItem);
   $("btnClear").addEventListener("click", clearForm);
-  $("btnSearch").addEventListener("click", doSearch);
-  $("searchInput").addEventListener("keydown", event => { if(event.key === "Enter") doSearch(); });
   $("btnExportStockExcel").addEventListener("click", exportStockExcel);
   $("btnExportBarcodeTotalExcel").addEventListener("click", exportBarcodeTotalExcel);
   $("btnImportStockExcel").addEventListener("click", () => $("stockExcelFile").click());
   $("stockExcelFile").addEventListener("change", event => importStockExcel(event.target.files[0]));
-  $("operationSearch").addEventListener("input", renderOperationList);
-  $("operationTypeFilter").addEventListener("change", renderOperationList);
+  const refreshStockSearch = () => {
+    renderOperationList();
+    renderList(filteredStockListItems());
+  };
+  $("operationSearch").addEventListener("input", refreshStockSearch);
+  $("operationTypeFilter").addEventListener("change", refreshStockSearch);
   $("btnBarcodeFind").addEventListener("click", () => findBarcodeProduct($("barcodeSearch").value));
   $("barcodeSearch").addEventListener("keydown", event => { if(event.key === "Enter") findBarcodeProduct(event.target.value); });
   $("btnBarcodeCamera").addEventListener("click", openBarcodeScanner);
